@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>在线航运业务工作台</title>
+<style>
+:root{--bg:#f3f5f9;--ink:#182338;--muted:#687488;--line:#e2e7ef;--red:#c9162e;--green:#16794a;--amber:#936000}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}header{background:#17243a;color:white;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{display:flex;gap:12px;align-items:center}.logo{background:var(--red);padding:9px 13px;border-radius:10px;font-weight:800;font-size:20px}h1{font-size:20px;margin:0}header p{margin:2px 0;color:#c4ccda;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid var(--line);background:white;color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit;font-weight:600}button.primary{background:var(--red);color:white;border-color:var(--red)}button.dark{background:#293952;color:white;border-color:#46536a}button.sm{font-size:12px;padding:5px 8px}main{max-width:1400px;margin:auto;padding:20px}.notice{background:#fff8e8;border:1px solid #eed9a9;color:#75500d;padding:11px 14px;border-radius:9px;margin-bottom:16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 6px 22px #1823380a}.stat{padding:14px}.muted,.meta{color:var(--muted)}.stat small{color:var(--muted)}.num{font-size:27px;font-weight:800}.layout{display:grid;grid-template-columns:1.55fr .85fr;gap:15px;align-items:start}.panel{padding:16px;margin-bottom:15px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}h2{font-size:16px;margin:0}.tools{display:flex;gap:7px;flex-wrap:wrap}input,select,textarea{border:1px solid #d8deea;border-radius:8px;padding:9px;font:inherit;min-width:0;width:100%;background:white;color:var(--ink)}.tools input,.tools select{width:auto;max-width:210px}.vlist{display:grid;gap:9px}.vessel{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;justify-content:space-between;gap:10px}.vessel.active{border-color:#d94b5e;background:#fffafb}.vtitle{font-weight:800;font-size:15px;cursor:pointer}.meta{font-size:12px;margin-top:3px}.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.chip{font-size:11px;padding:3px 7px;border-radius:20px;background:#eef2f7;color:#526078}.tasks{display:grid;gap:8px}.task{border:1px solid var(--line);border-radius:9px;padding:10px;display:grid;grid-template-columns:20px 1fr auto;gap:9px}.task.soon{background:#fffcf3;border-color:#e9cf93}.task.late{background:#fff8f9;border-color:#e6a4ad}.task.done{opacity:.6}.task input{width:16px;margin-top:3px}.taskname{font-weight:700}.taskmeta{font-size:12px;color:var(--muted);margin-top:3px}.badge{font-size:11px;padding:2px 7px;border-radius:20px;background:#edf1f6}.badge.red{background:#ffe9ec;color:#ae142a}.badge.amber{background:#fff1d5;color:#855700}.badge.green{background:#e5f5eb;color:#16794a}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #d5dce7;border-radius:9px}.alert{padding:8px 10px;border-left:3px solid var(--red);background:#fff8f9;margin:7px 0;border-radius:0 8px 8px 0;font-size:13px}.modal{display:none;position:fixed;inset:0;background:#101a2c88;z-index:5;align-items:center;justify-content:center;padding:16px}.modal.show{display:flex}.dialog{background:white;border-radius:14px;padding:19px;width:min(720px,100%);max-height:92vh;overflow:auto}.dialoghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#465166}.full{grid-column:1/-1}.formfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.hidden{display:none}.footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}}@media(max-width:560px){main{padding:12px}.stats{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.vessel{display:block}.vessel .vactions{margin-top:8px}}
+
+.datetime-pair{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(76px,.7fr) minmax(76px,.7fr);gap:7px;margin-top:4px}
+.datetime-pair input{width:100%;min-width:0}
+.datetime-help{font-size:11px;color:var(--muted);margin-top:3px}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+</head><body>
+<header><div class="brand"><div class="logo">航</div><div><h1>在线航运业务工作台</h1><p>多人共享 · 多船舶 · 多航次 · 云端同步 · 提前提醒</p></div></div><div class="actions"><button class="dark" id="notify">开启桌面通知</button><button class="dark" id="export">导出备份</button><button class="dark" id="import">导入备份</button><button class="primary" id="newV">＋ 新建航次</button><input id="file" type="file" accept=".json" class="hidden"></div></header>
+<main><div class="notice"><b>保存与提醒：</b>资料保存在当前浏览器本地，关闭后再次打开仍会保留。所有合同装运期、Laycan、ETA及业务节点均支持精确到小时和分钟；计算基准为北京时间（UTC+8），并同时显示装港当地时间。Shipping Advice的3个工作日暂按周一至周五计算，不自动扣除当地法定节假日。提醒会在打开工作台时检查，并在页面开启期间每分钟检查一次；浏览器完全关闭时不会后台推送。请定期导出 JSON 备份。</div>
+<div class="stats"><div class="stat"><small>管理中的航次</small><div class="num" id="nV">0</div><small>不同货物与航线</small></div><div class="stat"><small>未完成节点</small><div class="num" id="nP">0</div><small>需要继续跟进</small></div><div class="stat"><small>48小时内到期</small><div class="num" id="nS">0</div><small>即将到期事项</small></div><div class="stat"><small>已逾期节点</small><div class="num" id="nO">0</div><small>建议优先处理</small></div></div>
+<div class="layout"><div><section class="panel"><div class="head"><h2>航次列表</h2><div class="tools"><input id="search" placeholder="搜索船名、货物、港口"><select id="filter"><option value="all">全部航次</option><option value="active">进行中</option><option value="done">已完成</option></select></div></div><div id="vessels" class="vlist"></div></section>
+<section class="panel"><div class="head"><div><h2 id="detailTitle">航次业务节点</h2><div id="detailSub" class="meta">选择一个航次查看节点</div></div><div class="tools"><button class="sm" id="recalcBtn" disabled>↻ 按合同日期重新推算</button><button class="primary sm" id="newT" disabled>＋ 添加节点</button></div></div><div id="tasks"><div class="empty">请先新建或选择一个航次。</div></div></section></div>
+<aside><section class="panel"><div class="head"><h2>提醒中心</h2><button class="sm" id="refresh">刷新</button></div><div id="alerts"><div class="empty">目前没有需要提醒的事项。</div></div><div class="head" style="margin-top:14px"><h2>装港 / 卸港国家节假日（今天前后30天）</h2><button class="sm" id="refreshHolidays">刷新节假日</button></div><div id="holidayAlerts"><div class="empty">新建航次并选择装港国家、卸港国家后，点击“刷新节假日”。</div></div><div class="meta">自动查询国家级公共假日；州/省、城市、港口、码头及银行特别休假日需另行向代理或银行确认。</div></section><section class="panel"><div class="head"><h2>ETA变更记录</h2><span class="meta">按航次留存</span></div><div id="etaHistory"><div class="empty">选择航次后查看ETA变更记录。</div></div></section></aside></div><div class="footer">航运业务工作台 V4.7 · Laycan整合至航次编辑 · ETA变更留痕 · 双时区显示</div></main>
+<div class="modal" id="vm"><div class="dialog"><div class="dialoghead"><h2 id="vmt">新建航次</h2><button data-close="vm">关闭</button></div><form id="vf"><input type="hidden" id="vid"><div class="formgrid">
+<div class="field"><label>船名 / Vessel Name *</label><input id="vn" required placeholder="MV OCEAN STAR"></div><div class="field"><label>航次编号 / Reference</label><input id="vr"></div>
+<div class="field"><label>货物 / Cargo *</label><input id="vc" required placeholder="Brazilian Soybean"></div><div class="field"><label>货量 / Quantity</label><input id="vq" placeholder="60,000 MT"></div>
+<div class="field"><label>装货港 / POL</label><input id="vpol"></div><div class="field"><label>卸货港 / POD</label><input id="vpod"></div>
+<div class="field"><label>装港国家 / Loading Country</label><select id="vpolCountry"><option value="">请选择装港国家</option><option value="BR">巴西 Brazil</option><option value="AR">阿根廷 Argentina</option><option value="UY">乌拉圭 Uruguay</option><option value="PY">巴拉圭 Paraguay</option><option value="BO">玻利维亚 Bolivia</option><option value="US">美国 United States</option><option value="CA">加拿大 Canada</option><option value="AU">澳大利亚 Australia</option><option value="UA">乌克兰 Ukraine</option><option value="RO">罗马尼亚 Romania</option><option value="BG">保加利亚 Bulgaria</option><option value="TR">土耳其 Türkiye</option><option value="RU">俄罗斯 Russia</option><option value="ZA">南非 South Africa</option><option value="MZ">莫桑比克 Mozambique</option><option value="IN">印度 India</option><option value="CN">中国 China</option><option value="SG">新加坡 Singapore</option><option value="JP">日本 Japan</option><option value="GB">英国 United Kingdom</option><option value="NL">荷兰 Netherlands</option><option value="DE">德国 Germany</option><option value="FR">法国 France</option><option value="ES">西班牙 Spain</option><option value="IT">意大利 Italy</option><option value="ID">印度尼西亚 Indonesia</option><option value="MY">马来西亚 Malaysia</option><option value="TH">泰国 Thailand</option><option value="VN">越南 Vietnam</option><option value="PK">巴基斯坦 Pakistan</option><option value="BD">孟加拉国 Bangladesh</option><option value="EG">埃及 Egypt</option><option value="NG">尼日利亚 Nigeria</option><option value="KE">肯尼亚 Kenya</option></select></div>
+<div class="field"><label>卸港国家 / Discharge Country</label><select id="vpodCountry"><option value="">请选择卸港国家</option><option value="BR">巴西 Brazil</option><option value="AR">阿根廷 Argentina</option><option value="UY">乌拉圭 Uruguay</option><option value="PY">巴拉圭 Paraguay</option><option value="BO">玻利维亚 Bolivia</option><option value="US">美国 United States</option><option value="CA">加拿大 Canada</option><option value="AU">澳大利亚 Australia</option><option value="UA">乌克兰 Ukraine</option><option value="RO">罗马尼亚 Romania</option><option value="BG">保加利亚 Bulgaria</option><option value="TR">土耳其 Türkiye</option><option value="RU">俄罗斯 Russia</option><option value="ZA">南非 South Africa</option><option value="MZ">莫桑比克 Mozambique</option><option value="IN">印度 India</option><option value="CN">中国 China</option><option value="SG">新加坡 Singapore</option><option value="JP">日本 Japan</option><option value="GB">英国 United Kingdom</option><option value="NL">荷兰 Netherlands</option><option value="DE">德国 Germany</option><option value="FR">法国 France</option><option value="ES">西班牙 Spain</option><option value="IT">意大利 Italy</option><option value="ID">印度尼西亚 Indonesia</option><option value="MY">马来西亚 Malaysia</option><option value="TH">泰国 Thailand</option><option value="VN">越南 Vietnam</option><option value="PK">巴基斯坦 Pakistan</option><option value="BD">孟加拉国 Bangladesh</option><option value="EG">埃及 Egypt</option><option value="NG">尼日利亚 Nigeria</option><option value="KE">肯尼亚 Kenya</option></select></div>
+<div class="field"><label>船东 / Owner</label><input id="vo"></div><div class="field"><label>租船合同编号 / CP Ref</label><input id="vcp"></div>
+<div class="field full"><div class="datetime-help">日期、小时、分钟分别选择；以下时间统一按北京时间填写。</div></div><div class="field"><label>采购装运期开始</label><input id="vpurchaseStart" type="datetime-local" step="60"></div><div class="field"><label>采购装运期结束</label><input id="vpurchaseEnd" type="datetime-local" step="60"></div>
+<div class="field"><label>销售装运期开始</label><input id="vsalesStart" type="datetime-local" step="60"></div><div class="field"><label>销售装运期结束</label><input id="vsalesEnd" type="datetime-local" step="60"></div>
+<div class="field"><label>Laycan 开始</label><input id="vlaycanStart" type="datetime-local" step="60"></div>
+<div class="field"><label>Laycan 结束</label><input id="vlaycanEnd" type="datetime-local" step="60"></div>
+<div class="field"><label>Narrow Laycan 开始</label><input id="vnarrowStart" type="datetime-local" step="60"></div>
+<div class="field"><label>Narrow Laycan 结束</label><input id="vnarrowEnd" type="datetime-local" step="60"></div>
+<div class="field"><label>装港 ETA</label><input id="vela" type="datetime-local" step="60"></div><div class="field"><label>卸港 ETA</label><input id="veda" type="datetime-local" step="60"></div><div class="field"><label>实际装货完成时间 / Loading Completed</label><input id="vLoadingCompleted" type="datetime-local" step="60"></div>
+<div class="field"><label>装港时区</label><select id="vportTz">
+<option value="America/Sao_Paulo">巴西东部：Santos / Paranaguá / Rio Grande / São Francisco do Sul（America/Sao_Paulo）</option>
+<option value="America/Manaus">巴西西部：Manaus / Santarém（America/Manaus）</option>
+<option value="America/Rio_Branco">巴西西北：Acre（America/Rio_Branco）</option>
+<option value="America/Argentina/Buenos_Aires">阿根廷：Buenos Aires / Rosario（America/Argentina/Buenos_Aires）</option>
+<option value="America/Montevideo">乌拉圭：Montevideo（America/Montevideo）</option>
+<option value="America/Asuncion">巴拉圭：Asunción（America/Asuncion）</option>
+<option value="America/La_Paz">玻利维亚：Santa Cruz（America/La_Paz）</option>
+<option value="America/New_York">美国东部：New York / Norfolk（America/New_York）</option>
+<option value="America/Chicago">美国中部：New Orleans / Houston / Gulf（America/Chicago）</option>
+<option value="America/Denver">美国山地时区（America/Denver）</option>
+<option value="America/Los_Angeles">美国西部：Pacific（America/Los_Angeles）</option>
+<option value="America/Vancouver">加拿大西部：Vancouver（America/Vancouver）</option>
+<option value="America/Winnipeg">加拿大中部：Winnipeg（America/Winnipeg）</option>
+<option value="America/Toronto">加拿大东部：Toronto / Montreal（America/Toronto）</option>
+<option value="Australia/Brisbane">澳大利亚东部：Brisbane / Queensland（Australia/Brisbane）</option>
+<option value="Australia/Sydney">澳大利亚东南：Sydney / Melbourne（Australia/Sydney）</option>
+<option value="Australia/Perth">澳大利亚西部：Perth（Australia/Perth）</option>
+<option value="Europe/Kyiv">乌克兰：Odesa / Chornomorsk（Europe/Kyiv）</option>
+<option value="Europe/Bucharest">罗马尼亚：Constanța（Europe/Bucharest）</option>
+<option value="Europe/Sofia">保加利亚：Varna / Burgas（Europe/Sofia）</option>
+<option value="Europe/Istanbul">土耳其：Ambarlı / İzmir（Europe/Istanbul）</option>
+<option value="Europe/Moscow">俄罗斯：Novorossiysk（Europe/Moscow）</option>
+<option value="Africa/Johannesburg">南非：Durban / Cape Town（Africa/Johannesburg）</option>
+<option value="Africa/Maputo">莫桑比克：Maputo / Beira（Africa/Maputo）</option>
+<option value="Asia/Kolkata">印度：Kandla / Mundra（Asia/Kolkata）</option>
+<option value="Asia/Singapore">新加坡（Asia/Singapore）</option>
+<option value="Asia/Shanghai">中国：北京时间（Asia/Shanghai）</option>
+<option value="Asia/Tokyo">日本：东京（Asia/Tokyo）</option>
+<option value="Europe/London">英国：伦敦（Europe/London）</option>
+<option value="Europe/Amsterdam">荷兰：鹿特丹（Europe/Amsterdam）</option>
+<option value="Other">其他/手动填写 IANA 时区</option>
+</select></div><div class="field"><label>其他时区</label><input id="vportTzCustom" placeholder="例如：America/Manaus"></div>
+<div class="field"><label>租船运费 / Freight Rate</label><input id="vFreight" placeholder="例如：USD 35.50 PMT"></div><div class="field"><label>实际装货数量 / Actual Loaded Quantity</label><input id="vActualQty" placeholder="例如：58,742.350 MT"></div>
+<div class="field full"><button type="button" class="sm" id="toggleRates">＋ 设置滞期费 / 速遣费费率</button></div>
+<div class="field full" id="ratesPanel" style="display:none;border:1px solid var(--line);border-radius:10px;padding:12px">
+ <div class="formgrid">
+  <div class="field"><label>滞期费率 / Demurrage Rate</label><input id="vDemurrage" placeholder="例如：USD 18,000 per day"></div>
+  <div class="field">
+   <label>速遣费率 / Despatch Rate</label>
+   <input id="vDespatch" placeholder="自动按滞期费率的50%计算" readonly>
+   <button type="button" class="sm" id="toggleManualDespatch" style="margin-top:6px">手动设置速遣费率</button>
+   <div class="meta" id="despatchModeHint">当前模式：自动计算（滞期费率 × 50%）</div>
+  </div>
+  <div class="field"><label>滞期费金额 / Demurrage Amount</label><input id="vDemurrageAmount" placeholder="例如：USD 25,000"></div>
+  <div class="field"><label>速遣费金额 / Despatch Amount</label><input id="vDespatchAmount" placeholder="例如：USD 8,500"></div>
+  <div class="field"><label>计价单位</label><select id="vRateUnit"><option value="per day">Per Day（每日）</option><option value="per hour">Per Hour（每小时）</option><option value="per metric ton">Per Metric Ton（每公吨）</option><option value="lump sum">Lump Sum（总额）</option></select></div>
+  <div class="field"><label>速遣费计算方式</label><select id="vDespatchBasis"><option value="half demurrage" selected>Half Demurrage（滞期费率的一半）</option><option value="as stated in CP">按租船合同约定</option><option value="full demurrage">Full Demurrage（与滞期费率相同）</option><option value="other">其他 / 手动填写</option></select></div>
+  <div class="field full"><label>费率说明</label><input id="vRateNotes" placeholder="例如：WWD、per running day、按租船合同条款执行"></div>
+ </div>
+ <p class="meta">请以租船合同约定为准。速遣费不一定固定为滞期费的一半，请按合同实际填写。</p>
+</div>
+<div class="field full"><label>备注</label><textarea id="vnote" rows="2"></textarea></div><div class="field full"><label><input id="vtemplate" type="checkbox" checked style="width:auto"> 新建时载入四阶段业务流程模板（按本航次合同修改日期）</label></div></div><div class="formfoot"><button type="button" data-close="vm">取消</button><button class="primary">保存航次</button></div></form></div></div>
+<div class="modal" id="tm"><div class="dialog"><div class="dialoghead"><h2 id="tmt">添加业务节点</h2><button data-close="tm">关闭</button></div><form id="tf"><input type="hidden" id="tid"><div class="formgrid">
+<div class="field"><label>节点名称 *</label><input id="tn" required placeholder="提交熏蒸公司资料"></div><div class="field"><label>所属阶段</label><select id="tc"><option>合同与Fixture</option><option>宣港宣船</option><option>装港准备</option><option>装货与单证</option><option>海运跟踪</option><option>卸港准备</option><option>卸货与结算</option><option>索赔与归档</option><option>自定义</option></select></div>
+<div class="field"><label>截止时间 *</label><input id="td" type="datetime-local" required step="60"></div><div class="field"><label>提前提醒</label><select id="tl"><option value="0">截止时</option><option value="1">提前1小时</option><option value="6">提前6小时</option><option value="12">提前12小时</option><option value="24" selected>提前1天</option><option value="48">提前2天</option><option value="72">提前3天</option><option value="168">提前7天</option></select></div>
+<div class="field full"><label>责任方 / 跟进对象</label><input id="to" placeholder="Owner / Agent / Seller / 内部经办人"></div><div class="field full"><label>操作说明 / 所需资料</label><textarea id="tno" rows="3" placeholder="合同依据、需提交文件、下一步动作"></textarea></div></div><div class="formfoot"><button type="button" data-close="tm">取消</button><button class="primary">保存节点</button></div></form></div></div>
+<script>
+const KEY='shipping_workbench_v1';const $=id=>document.getElementById(id);let db=read(),sel=null;
+
+function installExplicitDateTimeControls(){
+ const ids=['vpurchaseStart','vpurchaseEnd','vsalesStart','vsalesEnd','vlaycanStart','vlaycanEnd','vnarrowStart','vnarrowEnd','vela','veda','vLoadingCompleted','td'];
+ ids.forEach(id=>{
+   const hidden=$(id);
+   if(!hidden || hidden.dataset.explicitPair==='1')return;
+   hidden.dataset.explicitPair='1';
+   hidden.style.display='none';
+   const wrap=document.createElement('div');
+   wrap.className='datetime-pair';
+   const d=document.createElement('input');d.type='date';d.setAttribute('aria-label','日期');
+   const h=document.createElement('select');h.setAttribute('aria-label','小时');
+   const m=document.createElement('select');m.setAttribute('aria-label','分钟');
+   h.innerHTML='<option value="">时</option>'+Array.from({length:24},(_,i)=>`<option value="${String(i).padStart(2,'0')}">${String(i).padStart(2,'0')}时</option>`).join('');
+   m.innerHTML='<option value="">分</option>'+Array.from({length:60},(_,i)=>`<option value="${String(i).padStart(2,'0')}">${String(i).padStart(2,'0')}分</option>`).join('');
+   const sync=()=>{hidden.value=d.value?(d.value+'T'+(h.value||'00')+':'+(m.value||'00')):'';hidden.dispatchEvent(new Event('change',{bubbles:true}));};
+   d.addEventListener('change',sync);h.addEventListener('change',sync);m.addEventListener('change',sync);
+   wrap.append(d,h,m);
+   hidden.insertAdjacentElement('afterend',wrap);
+   
+   hidden._syncPair=()=>{
+     const v=hidden.value||'';
+     if(v.includes('T')){
+       d.value=v.slice(0,10);
+       const tm=v.slice(11,16)||'09:00';
+       h.value=tm.slice(0,2);m.value=tm.slice(3,5);
+     }else if(v){d.value=v;h.value='09';m.value='00'}
+     else{d.value='';h.value='09';m.value='00'}
+   };
+   hidden._syncPair();
+ });
+}
+function syncExplicitDateTimeControls(){
+ ['vpurchaseStart','vpurchaseEnd','vsalesStart','vsalesEnd','vnarrowStart','vnarrowEnd','vela','veda','vLoadingCompleted','td'].forEach(id=>$(id)?._syncPair?.());
+}
+
+
+function read(){try{return JSON.parse(localStorage.getItem(KEY))||{vessels:[]}}catch(e){return {vessels:[]}}}
+let cloudClient=null,cloudReady=false,cloudBusy=false,knownCloudIds=new Set(),cloudSyncTimer=null;
+function cloudConfigured(){
+ const c=window.SHIPPING_SUPABASE_CONFIG||{};
+ return !!(c.url&&c.anonKey&&!String(c.url).includes('YOUR_PROJECT')&&!String(c.anonKey).includes('YOUR_SUPABASE'));
+}
+function cloudStatus(message,kind='info'){
+ let el=document.getElementById('cloudStatus');
+ if(!el){
+  el=document.createElement('div');el.id='cloudStatus';
+  el.style.cssText='position:fixed;right:14px;bottom:14px;z-index:20;max-width:min(420px,calc(100vw - 28px));padding:10px 14px;border-radius:10px;background:#17243a;color:white;box-shadow:0 4px 18px #0002;font-size:12px';
+  document.body.appendChild(el);
+ }
+ el.textContent=message;
+ el.style.background=kind==='error'?'#9f1239':kind==='success'?'#166534':'#17243a';
+}
+function persist(){
+ try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){cloudStatus('本地缓存写入失败：'+e.message,'error')}
+ render();check();
+ if(cloudReady){
+  clearTimeout(cloudSyncTimer);
+  cloudSyncTimer=setTimeout(()=>cloudSaveAll(),250);
+ }
+}
+async function cloudLoadAll(){
+ const {data,error}=await cloudClient.from('voyage_records').select('id,payload,updated_at');
+ if(error)throw error;
+ knownCloudIds=new Set((data||[]).map(r=>r.id));
+ return (data||[]).map(r=>r.payload).filter(Boolean);
+}
+async function cloudSaveAll(){
+ if(!cloudReady||cloudBusy)return;
+ cloudBusy=true;
+ try{
+  const rows=db.vessels.map(v=>({id:String(v.id),payload:v,updated_at:new Date().toISOString()}));
+  if(rows.length){
+   const {error}=await cloudClient.from('voyage_records').upsert(rows,{onConflict:'id'});
+   if(error)throw error;
+  }
+  const current=new Set(db.vessels.map(v=>String(v.id)));
+  const removed=[...knownCloudIds].filter(x=>!current.has(x));
+  if(removed.length){
+   const {error}=await cloudClient.from('voyage_records').delete().in('id',removed);
+   if(error)throw error;
+  }
+  knownCloudIds=current;
+  cloudStatus('云端同步完成 · '+db.vessels.length+' 条航次','success');
+ }catch(e){
+  cloudStatus('云端同步失败：'+(e.message||e)+'。本机缓存仍保留，请勿清除浏览器数据。','error');
+ }finally{cloudBusy=false}
+}
+async function initializeCloud(){
+ if(!cloudConfigured()||!window.supabase?.createClient){
+  render();check();
+  cloudStatus('当前为本地模式：请先配置 Supabase 项目地址和 anon key。');
+  return;
+ }
+ try{
+  const c=window.SHIPPING_SUPABASE_CONFIG;
+  cloudClient=window.supabase.createClient(c.url,c.anonKey,{
+   realtime:{params:{eventsPerSecond:5}}
+  });
+  cloudStatus('正在连接云端数据库…');
+  const remote=await cloudLoadAll();
+  cloudReady=true;
+  if(remote.length){
+   const local=db.vessels||[];
+   const map=new Map(remote.map(v=>[String(v.id),v]));
+   // Merge local V4.7 data with cloud data by voyage ID; cloud version wins on duplicate IDs.
+   local.forEach(v=>{if(!map.has(String(v.id)))map.set(String(v.id),v)});
+   db.vessels=[...map.values()];
+   localStorage.setItem(KEY,JSON.stringify(db));
+   await cloudSaveAll();
+  }else if((db.vessels||[]).length){
+   // First cloud launch: upload the local V4.7 data as the initial migration.
+   await cloudSaveAll();
+  }
+  render();check();
+  cloudStatus('云端已连接 · '+db.vessels.length+' 条航次','success');
+  cloudClient.channel('public-voyage-sync')
+   .on('postgres_changes',{event:'*',schema:'public',table:'voyage_records'},async()=>{
+    if(cloudBusy)return;
+    try{
+     const fresh=await cloudLoadAll();
+     db.vessels=fresh;
+     localStorage.setItem(KEY,JSON.stringify(db));
+     sel=db.vessels.some(v=>v.id===sel)?sel:(db.vessels[0]?.id||null);
+     render();check();
+     cloudStatus('已接收其他协作者的更新','success');
+    }catch(e){cloudStatus('实时更新读取失败：'+e.message,'error')}
+   }).subscribe();
+ }catch(e){
+  cloudReady=false;
+  render();check();
+  cloudStatus('云端连接失败：'+(e.message||e)+'。请检查 SQL、项目地址及 anon key。','error');
+ }
+}
+function id(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}function esc(s=''){return String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}
+// datetime-local字段和所有业务截止时间均视为北京时间墙上时间，不受用户电脑所在时区影响。
+function beijingMs(s){if(!s)return NaN;let m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/);if(!m)return new Date(s).getTime();return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]-8,+m[5],+(m[6]||0))}
+function fmtZone(ms,tz){if(!Number.isFinite(ms))return '未设置';try{return new Intl.DateTimeFormat('zh-CN',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ms))}catch(e){return '时区无效'}}
+function date(s,tz='America/Sao_Paulo'){if(!s)return '未设置';let ms=beijingMs(s);return `北京时间 ${fmtZone(ms,'Asia/Shanghai')} / 当地时间 ${fmtZone(ms,tz)}`}
+function hrs(s){return (beijingMs(s)-Date.now())/3600000}
+function addDays(value,n){if(!value)return '';let s=String(value),parts=s.split('T'),[y,m,d]=parts[0].split('-').map(Number),x=new Date(Date.UTC(y,m-1,d+n)),day=x.toISOString().slice(0,10);return day+(parts[1]?'T'+parts[1]:'')}
+function atNine(value){if(!value)return '';return String(value).includes('T')?String(value):String(value)+'T09:00'}
+function datePart(v){return v?String(v):''}
+function addBusinessDays(value,n){if(!value)return '';let s=String(value),parts=s.split('T'),[y,m,d]=parts[0].split('-').map(Number),x=new Date(Date.UTC(y,m-1,d)),count=0;while(count<n){x.setUTCDate(x.getUTCDate()+1);let wd=x.getUTCDay();if(wd!==0&&wd!==6)count++}return x.toISOString().slice(0,10)+(parts[1]?'T'+parts[1]:'')}
+function localPortTz(v){return v?.portTzCustom||v?.portTz||'America/Sao_Paulo'}
+function autoDefinitions(v){
+ let narrow=v.narrowStart||'',laycan=v.laycanStart||'',purchase=v.purchaseStart||'',purchaseEnd=v.purchaseEnd||'',
+     eta=v.etaLoad||addDays(narrow,-1),loadDone=v.loadingCompleted||'';
+ return [
+  {key:'port-plan',name:'排港计划',cat:'成交确认与排期',day:addDays(laycan,-20),notes:'自动规则：租船合同Laycan第一天前20天（独立于Narrow Laycan）。'},
+  {key:'seller-declare',name:'上游卖方宣装港',cat:'成交确认与排期',day:addDays(purchase,-30),notes:'自动规则：采购合同装运期第一天前30天。'},
+  {key:'confirm-narrow',name:'确认Narrow Laycan时间',cat:'成交确认与排期',day:addDays(narrow,-30),notes:'自动规则：租船合同Narrow Laycan第一天前30天。'},
+  {key:'charter-declare',name:'租家向船东宣装港',cat:'宣港、宣船与船舶审核',day:addDays(narrow,-20),notes:'自动规则：租船合同Narrow Laycan第一天前20天。'},
+  {key:'nomination',name:'催促船东提名执行船舶',cat:'宣港、宣船与船舶审核',day:addDays(eta,-15),notes:'自动规则：预计装港ETA前15天。'},
+  {key:'vessel-docs',name:'宣船资料收集红线',cat:'宣港、宣船与船舶审核',day:addDays(purchaseEnd,-15),notes:'自动规则：采购合同装运期最后一天前15天。'},
+  {key:'fumigation',name:'申报熏蒸公司及目的地',cat:'宣港、宣船与船舶审核',day:addDays(eta,-5),notes:'自动规则：预计装港靠泊ETA前至少5天；ETA变化时同步更新。'},
+  {key:'shipping-advice',name:'向下游发送装船通知 / Shipping Advice',cat:'装港、提单与付款',day:addBusinessDays(loadDone,3),notes:'自动规则：实际装货完成时间后3个工作日内；暂按周一至周五计算，未纳入当地法定节假日。'}
+ ];
+}
+function recalcAutoTasks(v,force=false){
+ if(!v.tasks)v.tasks=[];
+ const legacyDuplicateNames=['港口排队与排港计划','上游卖方最迟宣装港','确认连续8天Narrow Laycan','租家向船东宣装港','催促船东提名执行船舶','最迟完成最终宣船资料收集','船舶靠泊前至少5天申报熏蒸公司及目的地','B/L Date后最迟3个工作日内发送Shipping Advice'];
+ v.tasks=v.tasks.filter(t=>!legacyDuplicateNames.includes(t.name));
+ for(const d of autoDefinitions(v)){let t=v.tasks.find(x=>x.autoKey===d.key);if(!t){t={id:id(),autoKey:d.key,name:d.name,cat:d.cat,lead:24,owner:'',done:false,reminded:false,manualDue:false,notes:d.notes,due:''};v.tasks.push(t)}t.name=d.name;t.cat=d.cat;t.notes=d.notes;if(force||!t.manualDue){t.due=atNine(d.day);t.reminded=false}}}
+function addAutoTasks(v){v.tasks=v.tasks||[];let duplicateNames=['港口排队与排港计划','上游卖方最迟宣装港','确认连续8天Narrow Laycan','租家向船东宣装港','催促船东提名执行船舶','最迟完成最终宣船资料收集','船舶靠泊前至少5天申报熏蒸公司及目的地'];v.tasks=v.tasks.filter(t=>!duplicateNames.includes(t.name));recalcAutoTasks(v,true)}
+function template(){return []}
+
+function enforceEightMilestones(){
+ const allowed=new Set(autoDefinitions({}).map(x=>x.key));
+ for(const v of db.vessels||[]){
+   v.tasks=(v.tasks||[]).filter(t=>t.autoKey&&allowed.has(t.autoKey));
+   recalcAutoTasks(v,false);
+ }
+ try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+}
+
+function show(mid){$(mid).classList.add('show')}function hide(mid){$(mid).classList.remove('show')}document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)hide(m)});
+function tasks(){return db.vessels.flatMap(v=>(v.tasks||[]).map(t=>({...t,v})))}
+function render(){let q=$('search').value.toLowerCase(),f=$('filter').value;let vs=db.vessels.filter(v=>{let s=[v.name,v.ref,v.cargo,v.pol,v.pod,v.owner].join(' ').toLowerCase(),done=v.tasks.length&&v.tasks.every(t=>t.done);return(!q||s.includes(q))&&(f==='all'||(f==='done'?done:!done))});
+$('vessels').innerHTML=vs.length?vs.map(v=>`<div class="vessel ${sel===v.id?'active':''}"><div><div class="vtitle" onclick="choose('${v.id}')">${esc(v.name)}</div><div class="meta">${esc(v.cargo)} · ${esc(v.pol||'装港待定')} → ${esc(v.pod||'卸港待定')}</div><div class="chips"><span class="chip">${esc(v.ref||'无航次编号')}</span><span class="chip">${v.tasks.filter(t=>t.done).length}/${v.tasks.length} 节点完成</span></div></div><div class="vactions"><button class="sm" onclick="editV('${v.id}')">编辑</button> <button class="sm" onclick="delV('${v.id}')">删除</button></div></div>`).join(''):'<div class="empty">没有航次记录，点击“新建航次”开始。</div>';
+let all=tasks(),p=all.filter(x=>!x.done),o=p.filter(x=>x.due&&hrs(x.due)<0),s=p.filter(x=>x.due&&hrs(x.due)>=0&&hrs(x.due)<=48);$('nV').textContent=db.vessels.length;$('nP').textContent=p.length;$('nO').textContent=o.length;$('nS').textContent=s.length;renderDetail();renderAlerts();renderEtaHistory()}
+function renderDetail(){let v=db.vessels.find(x=>x.id===sel);$('newT').disabled=!v;$('recalcBtn').disabled=!v;if(!v){$('detailTitle').textContent='航次业务节点';$('detailSub').textContent='选择一个航次查看节点';$('tasks').innerHTML='<div class="empty">请先新建或选择一个航次。</div>';return}
+$('detailTitle').textContent=v.name;$('detailSub').textContent=`${v.cargo} · ${v.pol||'装港待定'} → ${v.pod||'卸港待定'} · ${v.ref||'无编号'} · 运费 ${v.freight||'未录入'} · 实际装货 ${v.actualQty||'未录入'}`;
+let a=[...v.tasks].sort((x,y)=>(x.due||'9999').localeCompare(y.due||'9999'));$('tasks').innerHTML=a.length?a.map(t=>{let h=t.due?hrs(t.due):null,late=!t.done&&h!==null&&h<0,soon=!t.done&&h!==null&&h>=0&&h<=48;return `<div class="task ${t.done?'done':''} ${late?'late':''} ${soon?'soon':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleT('${v.id}','${t.id}',this.checked)"><div><div class="taskname">${esc(t.name)} ${t.done?'<span class="badge green">已完成</span>':late?'<span class="badge red">逾期</span>':soon?'<span class="badge amber">临近</span>':''}</div><div class="taskmeta">截止：${date(t.due,localPortTz(v))} · 提前${t.lead||0}小时提醒 ${t.owner?'· 跟进：'+esc(t.owner):''}</div>${t.notes?`<div class="taskmeta">${esc(t.notes)}</div>`:''}</div><div><button class="sm" onclick="editT('${v.id}','${t.id}')">编辑</button> <button class="sm" onclick="delT('${v.id}','${t.id}')">删除</button></div></div>`}).join(''):'<div class="empty">暂无节点，可添加自定义节点。</div>'}
+function renderEtaHistory(){
+ let v=db.vessels.find(x=>x.id===sel);
+ if(!v){$('etaHistory').innerHTML='<div class="empty">选择航次后查看ETA变更记录。</div>';return}
+ let h=[...(v.etaHistory||[])].slice().reverse();
+ $('etaHistory').innerHTML=h.length?h.map(x=>`<div class="alert"><b>装港ETA变更</b><div class="meta">变更时间：北京时间 ${esc(x.changedAtBJ||'')}<br>原ETA：${esc(x.oldEtaText||'未设置')}<br>新ETA：${esc(x.newEtaText||'未设置')}<br>熏蒸申报截止：${esc(x.oldFumigation||'未设置')} → <b>${esc(x.newFumigation||'未设置')}</b></div></div>`).join(''):'<div class="empty">该航次暂无ETA变更记录。</div>';
+}
+const holidayCacheKey='shipping_workbench_holiday_cache_v1';
+const countryNames={BR:'巴西',AR:'阿根廷',UY:'乌拉圭',PY:'巴拉圭',BO:'玻利维亚',US:'美国',CA:'加拿大',AU:'澳大利亚',UA:'乌克兰',RO:'罗马尼亚',BG:'保加利亚',TR:'土耳其',RU:'俄罗斯',ZA:'南非',MZ:'莫桑比克',IN:'印度',CN:'中国',SG:'新加坡',JP:'日本',GB:'英国',NL:'荷兰',DE:'德国',FR:'法国',ES:'西班牙',IT:'意大利',ID:'印度尼西亚',MY:'马来西亚',TH:'泰国',VN:'越南',PK:'巴基斯坦',BD:'孟加拉国',EG:'埃及',NG:'尼日利亚',KE:'肯尼亚'};
+function holidayRange(v){let today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return {start:addDays(today,-30),end:addDays(today,30),today}}
+async function fetchCountryHolidays(code,year){let cache={};try{cache=JSON.parse(localStorage.getItem(holidayCacheKey)||'{}')}catch(e){}let k=code+'_'+year,entry=cache[k];if(entry&&Date.now()-entry.savedAt<12*3600000)return entry.items;let res=await fetch(`https://date.nager.at/api/v3/PublicHolidays/${year}/${code}`,{headers:{'Accept':'application/json'}});if(!res.ok)throw new Error('节假日服务暂不可用（HTTP '+res.status+'）');let items=await res.json();cache[k]={savedAt:Date.now(),items};localStorage.setItem(holidayCacheKey,JSON.stringify(cache));return items}
+async function refreshHolidayAlerts(){let box=$('holidayAlerts');let vs=db.vessels.filter(v=>v.polCountry||v.podCountry);if(!vs.length){box.innerHTML='<div class="empty">请先在新建/编辑航次中选择装港国家和卸港国家。</div>';return}box.innerHTML='<div class="empty">正在查询各航次装港及卸港国家的公共假日……</div>';let results=[],errors=[];for(let v of vs){let range=holidayRange(v),years=[];for(let y=Number(range.start.slice(0,4));y<=Number(range.end.slice(0,4));y++)years.push(y);let ports=[{type:'装港',code:v.polCountry,port:v.pol},{type:'卸港',code:v.podCountry,port:v.pod}].filter(x=>x.code);for(let p of ports){for(let y of years){try{let hs=await fetchCountryHolidays(p.code,y);for(let h of hs){if(h.date>=range.start&&h.date<=range.end){let nearby=(v.tasks||[]).filter(t=>t.due&&!t.done&&Math.abs((new Date(t.due.slice(0,10)+'T00:00:00').getTime()-new Date(h.date+'T00:00:00').getTime())/86400000)<=1);results.push({v,port:p,holiday:h,nearby})}}}catch(e){errors.push(countryNames[p.code]+'（'+p.code+'）：'+e.message)}}}}
+results.sort((a,b)=>a.holiday.date.localeCompare(b.holiday.date));let unique=results.filter((x,i,a)=>a.findIndex(y=>y.v.id===x.v.id&&y.port.type===x.port.type&&y.holiday.date===x.holiday.date&&y.holiday.name===x.holiday.name)===i);box.innerHTML=(unique.length?unique.map(x=>`<div class="alert" style="border-left-color:${x.nearby.length?'#c9162e':'#c58b1b'}"><b>${esc(x.v.name)} · ${x.port.type}公共假日</b><div>${esc(x.holiday.localName||x.holiday.name)} · ${esc(x.holiday.date)}</div><div class="meta">${esc(countryNames[x.port.code]||x.port.code)} · ${esc(x.port.port||'港口待确认')} · ${x.holiday.global?'全国性公共假日':'地区适用范围可能有限'}${x.nearby.length?'<br><b>注意：附近有业务节点：'+x.nearby.map(t=>esc(t.name)).join('、')+'</b>':''}</div></div>`).join(''):'<div class="empty">今天前后各30天内，没有检索到已选择装港/卸港国家的国家级公共假日。</div>')+(errors.length?'<div class="alert"><b>部分国家查询失败</b><div class="meta">'+errors.map(esc).join('<br>')+'</div></div>':'')+'<div class="meta">显示范围：以北京时间今天为中心，仅显示过去30天、今天及未来30天内的节假日（共约61天）。数据来自国家级公共假日接口；不代表港口、码头、海关、银行一定停工或休假。</div>'}
+function renderAlerts(){let a=tasks().filter(x=>!x.done&&x.due).map(x=>({...x,h:hrs(x.due)})).filter(x=>x.h<0||x.h<=Math.max(48,Number(x.lead)||0)).sort((x,y)=>x.h-y.h).slice(0,12);$('alerts').innerHTML=a.length?a.map(x=>`<div class="alert"><b>${esc(x.v.name)} · ${esc(x.name)}</b><div class="meta">${x.h<0?'已逾期 '+Math.floor(-x.h)+' 小时':'距离截止 '+Math.floor(x.h)+' 小时'} · ${date(x.due,localPortTz(x.v))}</div></div>`).join(''):'<div class="empty">目前没有需要提醒的事项。</div>'}
+window.choose=x=>{sel=x;render()};window.editV=x=>{let v=db.vessels.find(z=>z.id===x);$('vmt').textContent='编辑航次';$('vid').value=x;[['vn','name'],['vr','ref'],['vc','cargo'],['vq','qty'],['vpol','pol'],['vpod','pod'],['vpolCountry','polCountry'],['vpodCountry','podCountry'],['vo','owner'],['vcp','cp'],['vpurchaseStart','purchaseStart'],['vpurchaseEnd','purchaseEnd'],['vsalesStart','salesStart'],['vsalesEnd','salesEnd'],['vlaycanStart','laycanStart'],['vlaycanEnd','laycanEnd'],['vnarrowStart','narrowStart'],['vnarrowEnd','narrowEnd'],['vela','etaLoad'],['veda','etaDischarge'],['vLoadingCompleted','loadingCompleted'],['vFreight','freight'],['vActualQty','actualQty'],['vDemurrage','demurrageRate'],['vDespatch','despatchRate'],['vDemurrageAmount','demurrageAmount'],['vDespatchAmount','despatchAmount'],['vRateNotes','rateNotes'],['vportTzCustom','portTzCustom'],['vnote','notes']].forEach(([a,b])=>{let val=v[b]||'';if(['vpurchaseStart','vpurchaseEnd','vsalesStart','vsalesEnd','vlaycanStart','vlaycanEnd','vnarrowStart','vnarrowEnd'].includes(a)&&val&&!String(val).includes('T'))val=val+'T09:00';$(a).value=val});$('vportTz').value=v.portTz||'America/Sao_Paulo';$('vRateUnit').value=v.rateUnit||'per day';$('vDespatchBasis').value=v.despatchBasis||'half demurrage';setDespatchMode(!!v.despatchManual);if(!v.despatchManual)updateAutoDespatch();$('ratesPanel').style.display=(v.demurrageRate||v.despatchRate||v.demurrageAmount||v.despatchAmount||v.rateNotes)?'block':'none';$('toggleRates').textContent=$('ratesPanel').style.display==='none'?'＋ 设置滞期费 / 速遣费费率':'－ 收起滞期费 / 速遣费费率';$('vtemplate').checked=false;syncExplicitDateTimeControls();show('vm')};window.delV=x=>{let v=db.vessels.find(z=>z.id===x);if(confirm(`确定删除${v.name}及全部节点？建议先导出备份。`)){db.vessels=db.vessels.filter(z=>z.id!==x);if(sel===x)sel=null;persist()}};
+function setDespatchMode(manual){
+ $('vDespatch').dataset.manual=manual?'true':'false';
+ $('vDespatch').readOnly=!manual;
+ $('toggleManualDespatch').textContent=manual?'恢复自动计算（50%）':'手动设置速遣费率';
+ $('despatchModeHint').textContent=manual?'当前模式：手动设置（不随滞期费率自动变化）':'当前模式：自动计算（滞期费率 × 50%）';
+}
+function updateAutoDespatch(){
+ if($('vDespatch').dataset.manual==='true')return;
+ const src=$('vDemurrage').value.trim();
+ if(!src){$('vDespatch').value='';return;}
+ const m=src.match(/\\d[\\d,]*(?:\\.\\d+)?/);
+ if(!m){$('vDespatch').value='';return;}
+ const num=Number(m[0].replace(/,/g,''))*0.5;
+ const decimals=(m[0].split('.')[1]||'').length;
+ const formatted=num.toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:Math.max(decimals,2)});
+ $('vDespatch').value=src.replace(m[0],formatted);
+}
+$('vDemurrage').addEventListener('input',updateAutoDespatch);
+$('toggleManualDespatch').onclick=()=>{
+ const manual=$('vDespatch').dataset.manual!=='true';
+ setDespatchMode(manual);
+ if(!manual)updateAutoDespatch();
+};
+$('toggleRates').onclick=()=>{let p=$('ratesPanel'),open=p.style.display!=='none';p.style.display=open?'none':'block';$('toggleRates').textContent=open?'＋ 设置滞期费 / 速遣费费率':'－ 收起滞期费 / 速遣费费率'};
+$('newV').onclick=()=>{$('vf').reset();$('vid').value='';$('vmt').textContent='新建航次';$('vtemplate').checked=true;syncExplicitDateTimeControls();$('vportTz').value='America/Sao_Paulo';$('vportTzCustom').value='';$('ratesPanel').style.display='none';$('toggleRates').textContent='＋ 设置滞期费 / 速遣费费率';$('vRateUnit').value='per day';$('vDespatchBasis').value='half demurrage';setDespatchMode(false);$('vDespatch').value='';show('vm')};
+$('vf').onsubmit=e=>{
+ e.preventDefault();
+ let old=db.vessels.find(v=>v.id===$('vid').value);
+ let v={id:old?.id||id(),name:$('vn').value.trim(),ref:$('vr').value.trim(),cargo:$('vc').value.trim(),qty:$('vq').value.trim(),pol:$('vpol').value.trim(),pod:$('vpod').value.trim(),polCountry:$('vpolCountry').value,podCountry:$('vpodCountry').value,owner:$('vo').value.trim(),cp:$('vcp').value.trim(),purchaseStart:$('vpurchaseStart').value,purchaseEnd:$('vpurchaseEnd').value,salesStart:$('vsalesStart').value,salesEnd:$('vsalesEnd').value,laycanStart:$('vlaycanStart').value,laycanEnd:$('vlaycanEnd').value,narrowStart:$('vnarrowStart').value,narrowEnd:$('vnarrowEnd').value,etaLoad:$('vela').value,etaDischarge:$('veda').value,loadingCompleted:$('vLoadingCompleted').value,portTz:$('vportTz').value,portTzCustom:$('vportTzCustom').value.trim(),freight:$('vFreight').value.trim(),actualQty:$('vActualQty').value.trim(),demurrageRate:$('vDemurrage').value.trim(),despatchRate:$('vDespatch').value.trim(),despatchManual:$('vDespatch').dataset.manual==='true',demurrageAmount:$('vDemurrageAmount').value.trim(),despatchAmount:$('vDespatchAmount').value.trim(),rateUnit:$('vRateUnit').value,despatchBasis:$('vDespatchBasis').value,rateNotes:$('vRateNotes').value.trim(),notes:$('vnote').value,tasks:old?old.tasks:[],etaHistory:old?(old.etaHistory||[]):[]};
+ let etaChanged=!!old && (old.etaLoad||'')!==(v.etaLoad||'');
+ let oldFumigation=old?.tasks?.find(t=>t.autoKey==='fumigation')?.due||'';
+ if(!old&&$('vtemplate').checked){v.tasks=template();addAutoTasks(v)}
+ else if(old){recalcAutoTasks(v,false)}
+ if(etaChanged){
+   // ETA变化后，熏蒸申报截止日按新装港ETA前5天重新计算；
+   // 此项属于ETA联动节点，即使此前手动调整过，也同步更新并在变更记录中留痕。
+   let fum=v.tasks.find(t=>t.autoKey==='fumigation');
+   if(fum){
+     let newDay=autoDefinitions(v).find(d=>d.key==='fumigation')?.day||'';
+     fum.due=atNine(newDay);
+     fum.manualDue=false;
+     fum.reminded=false;
+     fum.notes='联动规则：根据最新装港靠泊ETA自动倒推5天。若需特殊安排，可再次手动编辑；下一次ETA变更时将重新联动。';
+   }
+   const changedAt=new Date();
+   const changedAtBJ=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(changedAt);
+   const fmtEta=x=>x?date(x,localPortTz(v)):'未设置';
+   const newFumigation=fum?.due?date(fum.due,localPortTz(v)):'未设置';
+   v.etaHistory.push({id:id(),changedAt:changedAt.toISOString(),changedAtBJ,oldEtaText:fmtEta(old.etaLoad),newEtaText:fmtEta(v.etaLoad),oldFumigation:oldFumigation?date(oldFumigation,localPortTz(old)):'未设置',newFumigation});
+ }
+ if(old)db.vessels=db.vessels.map(x=>x.id===old.id?v:x);else db.vessels.unshift(v);
+ sel=v.id;hide('vm');persist();refreshHolidayAlerts();
+ if(etaChanged) alert('装港ETA已更新。系统已重新计算“申报熏蒸公司”截止时间，并保存本次ETA变更记录。');
+};
+$('recalcBtn').onclick=()=>{let v=db.vessels.find(x=>x.id===sel);if(!v)return;if(!confirm('将按当前合同装运期、Narrow Laycan及ETA重新推算8个固定业务节点。已经手动修改过的节点也会被覆盖，是否继续？'))return;recalcAutoTasks(v,true);persist()};
+$('newT').onclick=()=>{if(!sel)return;$('tf').reset();$('tid').value='';$('tmt').textContent='添加业务节点';$('tl').value='24';syncExplicitDateTimeControls();show('tm')};
+$('tf').onsubmit=e=>{e.preventDefault();let v=db.vessels.find(x=>x.id===sel),tid=$('tid').value,old=v.tasks.find(t=>t.id===tid),t={id:tid||id(),name:$('tn').value.trim(),cat:$('tc').value,due:$('td').value,lead:+$('tl').value,owner:$('to').value,notes:$('tno').value,done:old?.done||false,reminded:false,autoKey:old?.autoKey||null,manualDue:old?.autoKey?true:(old?.manualDue||false)};if(old)v.tasks=v.tasks.map(x=>x.id===tid?t:x);else v.tasks.push(t);hide('tm');persist()};
+window.editT=(vid,tid)=>{sel=vid;let t=db.vessels.find(v=>v.id===vid).tasks.find(t=>t.id===tid);render();$('tmt').textContent='编辑业务节点';$('tid').value=t.id;$('tn').value=t.name;$('tc').value=t.cat;$('td').value=t.due;$('tl').value=t.lead??24;$('to').value=t.owner||'';$('tno').value=t.notes||'';syncExplicitDateTimeControls();show('tm')};
+window.delT=(vid,tid)=>{let v=db.vessels.find(x=>x.id===vid);if(confirm('确定删除该节点？')){v.tasks=v.tasks.filter(t=>t.id!==tid);persist()}};
+window.toggleT=(vid,tid,b)=>{let t=db.vessels.find(v=>v.id===vid).tasks.find(t=>t.id===tid);t.done=b;persist()};
+$('search').oninput=render;$('filter').onchange=render;
+function check(){let now=Date.now(),fired=[];for(let v of db.vessels)for(let t of v.tasks){if(t.done||!t.due)continue;let dueMs=beijingMs(t.due),at=dueMs-(Number(t.lead)||0)*3600000;if(now>=at&&now<=dueMs+86400000&&!t.reminded){t.reminded=true;fired.push({v,t})}}if(fired.length){localStorage.setItem(KEY,JSON.stringify(db));let msg=fired.map(x=>x.v.name+'：'+x.t.name+'（截止 '+date(x.t.due,localPortTz(x.v))+'）').join('\n');if('Notification'in window&&Notification.permission==='granted'){try{new Notification('航运业务节点提醒',{body:fired.length===1?msg:`有${fired.length}项节点需要跟进，请打开工作台查看。`})}catch(e){}}alert('业务节点提醒：\n\n'+msg)}}
+$('refresh').onclick=()=>{check();render()};$('refreshHolidays').onclick=refreshHolidayAlerts;$('notify').onclick=async()=>{if(!('Notification'in window)){alert('浏览器不支持桌面通知，但工作台内提醒仍可使用。');return}let p=await Notification.requestPermission();alert(p==='granted'?'桌面通知权限已开启。':'未获得通知权限，请检查浏览器设置。')};
+$('export').onclick=()=>{let b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='航运工作台备份_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.vessels))throw Error('文件格式不正确');if(confirm('导入将覆盖本浏览器当前数据，是否继续？')){db=x;sel=db.vessels[0]?.id||null;persist();alert('导入成功')}}catch(err){alert('导入失败：'+err.message)}e.target.value=''};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});setInterval(check,60000);installExplicitDateTimeControls();setDespatchMode(false);enforceEightMilestones();if(db.vessels.length)sel=db.vessels[0].id;initializeCloud().then(()=>{if(db.vessels.some(v=>v.polCountry||v.podCountry))refreshHolidayAlerts()});
+</script></body></html>
